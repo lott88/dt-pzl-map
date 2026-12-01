@@ -7,10 +7,17 @@
 
   <title>Downtown Music Hunt</title>
 
-  <link rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <!-- Leaflet map library -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
@@ -24,6 +31,15 @@
       color: white;
     }
 
+    header h2 {
+      margin: 0 0 8px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+    }
+
     #map {
       height: 75vh;
       width: 100%;
@@ -31,92 +47,148 @@
 
     .google-button {
       display: block;
+      width: fit-content;
       margin: 15px auto;
       padding: 14px 22px;
-      width: fit-content;
       background: #2878dc;
       color: white;
       text-decoration: none;
       border-radius: 8px;
       font-weight: bold;
     }
+
+    .google-button:hover {
+      background: #185bb0;
+    }
+
+    .music-marker {
+      font-size: 28px;
+      text-align: center;
+      width: 35px;
+      height: 35px;
+    }
   </style>
 </head>
 
 <body>
 
-<header>
-  <h2>🎵 Downtown Music Hunt</h2>
-  <p>Follow the route and find the hidden notes!</p>
-</header>
+  <header>
+    <h2>🎵 Downtown Music Hunt</h2>
+    <p>Follow the route and find the hidden notes!</p>
+  </header>
 
-<div id="map"></div>
+  <div id="map"></div>
 
-<a class="google-button"
-   href="https://www.google.com/maps/dir/?api=1&origin=E+Main+St+%26+4th+St+NE,+Charlottesville,+VA&destination=E+Main+St+%26+2nd+St+NW,+Charlottesville,+VA&waypoints=E+Water+St+%26+4th+St+NE,+Charlottesville,+VA%7CE+Water+St+%26+2nd+St+SE,+Charlottesville,+VA&travelmode=walking"
-   target="_blank">
-   Open Walking Route in Google Maps
-</a>
+  <a
+    class="google-button"
+    href="https://www.google.com/maps/dir/?api=1&origin=38.031284,-78.480422&destination=38.030794,-78.478898&waypoints=38.030536,-78.480765%7C38.030067,-78.479247&travelmode=walking"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Open Walking Route in Google Maps
+  </a>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet library -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<script>
-  // Approximate sample intersection coordinates
-  const locations = [
-    [38.0306, -78.4795],
-    [38.0296, -78.4795],
-    [38.0296, -78.4812],
-    [38.0306, -78.4812]
-  ];
+  <script>
 
-  const map = L.map('map').setView(
-    [38.0301, -78.4803], 17
-  );
+    // ALL 24 COORDINATES FROM YOUR ROAD TRACING
 
-  L.tileLayer(
-    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {
-      attribution: '&copy; OpenStreetMap contributors'
-    }
-  ).addTo(map);
+    const routePoints = [
+      [38.031284,-78.480422],
+      [38.031178,-78.480465],
+      [38.031051,-78.480529],
+      [38.030912,-78.480583],
+      [38.030789,-78.480653],
+      [38.030654,-78.480717],
+      [38.030536,-78.480765],
+      [38.030464,-78.480626],
+      [38.030439,-78.480497],
+      [38.030409,-78.480358],
+      [38.030363,-78.480207],
+      [38.030325,-78.480062],
+      [38.030278,-78.479912],
+      [38.030236,-78.479789],
+      [38.030185,-78.479617],
+      [38.030122,-78.479435],
+      [38.030067,-78.479247],
+      [38.03019,-78.479188],
+      [38.030308,-78.479129],
+      [38.030401,-78.479065],
+      [38.030494,-78.479011],
+      [38.030612,-78.478968],
+      [38.030726,-78.478931],
+      [38.030794,-78.478898]
+    ];
 
-  // Temporarily click along the roads to record coordinates
-const routePoints = [];
+    // CREATE MAP
 
-map.on('click', function(e) {
-  const point = [
-    Number(e.latlng.lat.toFixed(6)),
-    Number(e.latlng.lng.toFixed(6))
-  ];
+    const map = L.map('map');
 
-  routePoints.push(point);
+    L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 20
+      }
+    ).addTo(map);
 
-  L.circleMarker(e.latlng, {
-    radius: 5,
-    color: 'blue'
-  }).addTo(map);
+    // DRAW RED DOTTED ROUTE
 
-  console.log(JSON.stringify(routePoints));
-});
+    L.polyline(routePoints, {
+      color: 'red',
+      weight: 5,
+      dashArray: '8, 10',
+      lineCap: 'round'
+    }).addTo(map);
 
-  // Add music note markers
-  locations.forEach((location, index) => {
-    const label = index === 0
-      ? "Starting Point"
-      : index === locations.length - 1
-        ? "Finish"
-        : "Music Note " + index;
+    // MUSIC NOTE MARKERS
+    // These are placed at the beginning, turns, and finish.
 
-    L.marker(location)
+    const markers = [
+      {
+        position: routePoints[0],
+        name: "Starting Point"
+      },
+      {
+        position: routePoints[6],
+        name: "Music Note 1"
+      },
+      {
+        position: routePoints[16],
+        name: "Music Note 2"
+      },
+      {
+        position: routePoints[23],
+        name: "Finish"
+      }
+    ];
+
+    markers.forEach((marker) => {
+
+      const icon = L.divIcon({
+        className: '',
+        html: '<div class="music-marker">🎵</div>',
+        iconSize: [35, 35],
+        iconAnchor: [17, 17]
+      });
+
+      L.marker(marker.position, {
+        icon: icon
+      })
       .addTo(map)
-      .bindPopup("🎵 " + label);
-  });
+      .bindPopup('<strong>' + marker.name + '</strong>');
 
-  // Fit map to route
-  map.fitBounds(locations, {
-    padding: [40, 40]
-  });
-</script>
+    });
+
+    // ZOOM MAP TO SHOW ENTIRE ROUTE
+
+    map.fitBounds(routePoints, {
+      padding: [40, 40]
+    });
+
+  </script>
 
 </body>
 </html>
