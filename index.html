@@ -80,12 +80,24 @@
     }
   ).addTo(map);
 
-  // Draw the red dotted route
-  L.polyline(locations, {
-    color: 'red',
-    weight: 5,
-    dashArray: '8, 10'
+  // Temporarily click along the roads to record coordinates
+const routePoints = [];
+
+map.on('click', function(e) {
+  const point = [
+    Number(e.latlng.lat.toFixed(6)),
+    Number(e.latlng.lng.toFixed(6))
+  ];
+
+  routePoints.push(point);
+
+  L.circleMarker(e.latlng, {
+    radius: 5,
+    color: 'blue'
   }).addTo(map);
+
+  console.log(JSON.stringify(routePoints));
+});
 
   // Add music note markers
   locations.forEach((location, index) => {
