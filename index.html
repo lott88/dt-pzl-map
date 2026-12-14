@@ -7,7 +7,6 @@
 
   <title>Downtown Music Hunt</title>
 
-  <!-- Leaflet map library -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -40,24 +39,33 @@
       font-size: 14px;
     }
 
-    #map {
-      height: 75vh;
-      width: 100%;
-    }
-
-    .google-button {
-      display: block;
-      width: fit-content;
-      margin: 15px auto;
-      padding: 14px 22px;
-      background: #2878dc;
-      color: white;
-      text-decoration: none;
-      border-radius: 8px;
+    #status {
+      padding: 12px;
+      text-align: center;
+      background: white;
       font-weight: bold;
     }
 
-    .google-button:hover {
+    #map {
+      height: 65vh;
+      width: 100%;
+    }
+
+    button, .google-button {
+      display: block;
+      margin: 12px auto;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #2878dc;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button:hover, .google-button:hover {
       background: #185bb0;
     }
 
@@ -72,123 +80,374 @@
 
 <body>
 
-  <header>
-    <h2>🎵 Downtown Music Hunt</h2>
-    <p>Follow the route and find the hidden notes!</p>
-  </header>
+<header>
+  <h2>🎵 Downtown Music Hunt</h2>
+  <p>Follow the route and find the hidden notes!</p>
+</header>
 
-  <div id="map"></div>
+<div id="status">
+  Press Start Tracking to begin!
+</div>
 
-  <a
-    class="google-button"
-    href="https://www.google.com/maps/dir/?api=1&origin=38.031284,-78.480422&destination=38.030794,-78.478898&waypoints=38.030536,-78.480765%7C38.030067,-78.479247&travelmode=walking"
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    Open Walking Route in Google Maps
-  </a>
+<button id="startButton">
+  Start Tracking My Location
+</button>
 
-  <!-- Leaflet library -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<div id="map"></div>
 
-  <script>
+<a
+  class="google-button"
+  href="https://www.google.com/maps/dir/?api=1&origin=38.031284,-78.480422&destination=38.030794,-78.478898&waypoints=38.030536,-78.480765%7C38.030067,-78.479247&travelmode=walking"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  Open Walking Route in Google Maps
+</a>
 
-    // ALL 24 COORDINATES FROM YOUR ROAD TRACING
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    const routePoints = [
-      [38.031284,-78.480422],
-      [38.031178,-78.480465],
-      [38.031051,-78.480529],
-      [38.030912,-78.480583],
-      [38.030789,-78.480653],
-      [38.030654,-78.480717],
-      [38.030536,-78.480765],
-      [38.030464,-78.480626],
-      [38.030439,-78.480497],
-      [38.030409,-78.480358],
-      [38.030363,-78.480207],
-      [38.030325,-78.480062],
-      [38.030278,-78.479912],
-      [38.030236,-78.479789],
-      [38.030185,-78.479617],
-      [38.030122,-78.479435],
-      [38.030067,-78.479247],
-      [38.03019,-78.479188],
-      [38.030308,-78.479129],
-      [38.030401,-78.479065],
-      [38.030494,-78.479011],
-      [38.030612,-78.478968],
-      [38.030726,-78.478931],
-      [38.030794,-78.478898]
-    ];
+<script>
 
-    // CREATE MAP
+// =====================================
+// 1. ROUTE COORDINATES
+// =====================================
 
-    const map = L.map('map');
+const routePoints = [
+  [38.031284,-78.480422],
+  [38.031178,-78.480465],
+  [38.031051,-78.480529],
+  [38.030912,-78.480583],
+  [38.030789,-78.480653],
+  [38.030654,-78.480717],
+  [38.030536,-78.480765],
+  [38.030464,-78.480626],
+  [38.030439,-78.480497],
+  [38.030409,-78.480358],
+  [38.030363,-78.480207],
+  [38.030325,-78.480062],
+  [38.030278,-78.479912],
+  [38.030236,-78.479789],
+  [38.030185,-78.479617],
+  [38.030122,-78.479435],
+  [38.030067,-78.479247],
+  [38.03019,-78.479188],
+  [38.030308,-78.479129],
+  [38.030401,-78.479065],
+  [38.030494,-78.479011],
+  [38.030612,-78.478968],
+  [38.030726,-78.478931],
+  [38.030794,-78.478898]
+];
 
-    L.tileLayer(
-      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-      {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 20
-      }
-    ).addTo(map);
 
-    // DRAW RED DOTTED ROUTE
+// =====================================
+// 2. MUSIC NOTE CHECKPOINTS
+// =====================================
 
-    L.polyline(routePoints, {
-      color: 'red',
-      weight: 5,
-      dashArray: '8, 10',
-      lineCap: 'round'
+const checkpoints = [
+  {
+    index: 6,
+    name: "Music Note 1",
+    message: "You found the first music note! The next part of the route is now revealed."
+  },
+  {
+    index: 16,
+    name: "Music Note 2",
+    message: "You found the second music note! The final part of the route is now revealed."
+  },
+  {
+    index: 23,
+    name: "Finish",
+    message: "Congratulations! You reached the end of the route!"
+  }
+];
+
+
+// =====================================
+// 3. CREATE MAP
+// =====================================
+
+const map = L.map('map');
+
+L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 20
+  }
+).addTo(map);
+
+map.fitBounds(routePoints, {
+  padding: [40, 40]
+});
+
+
+// =====================================
+// 4. PROGRESSIVE ROUTE REVEAL
+// =====================================
+
+// Initially reveal only the first section.
+
+let revealedEndIndex = checkpoints[0].index;
+
+const routeLine = L.polyline(
+  routePoints.slice(0, revealedEndIndex + 1),
+  {
+    color: 'red',
+    weight: 5,
+    dashArray: '8, 10',
+    lineCap: 'round'
+  }
+).addTo(map);
+
+
+// =====================================
+// 5. CHECKPOINT MARKER
+// =====================================
+
+let checkpointMarker = null;
+let currentCheckpoint = 0;
+
+function showNextCheckpoint() {
+
+  if (checkpointMarker) {
+    map.removeLayer(checkpointMarker);
+  }
+
+  if (currentCheckpoint >= checkpoints.length) {
+    return;
+  }
+
+  const checkpoint = checkpoints[currentCheckpoint];
+
+  const noteIcon = L.divIcon({
+    className: '',
+    html: '<div class="music-marker">🎵</div>',
+    iconSize: [35, 35],
+    iconAnchor: [17, 17]
+  });
+
+  checkpointMarker = L.marker(
+    routePoints[checkpoint.index],
+    { icon: noteIcon }
+  ).addTo(map);
+
+  checkpointMarker.bindPopup(checkpoint.name);
+}
+
+showNextCheckpoint();
+
+
+// =====================================
+// 6. LIVE LOCATION TRACKING
+// =====================================
+
+let userMarker = null;
+let accuracyCircle = null;
+let watchID = null;
+
+const status = document.getElementById('status');
+const startButton = document.getElementById('startButton');
+
+const triggerRadius = 12; // meters
+
+
+// Calculate distance between two GPS coordinates.
+
+function distanceBetween(point1, point2) {
+
+  const earthRadius = 6371000;
+
+  const toRadians = degrees => degrees * Math.PI / 180;
+
+  const lat1 = toRadians(point1[0]);
+  const lat2 = toRadians(point2[0]);
+
+  const differenceLat = toRadians(point2[0] - point1[0]);
+  const differenceLng = toRadians(point2[1] - point1[1]);
+
+  const a =
+    Math.sin(differenceLat / 2) ** 2 +
+    Math.cos(lat1) *
+    Math.cos(lat2) *
+    Math.sin(differenceLng / 2) ** 2;
+
+  return earthRadius * 2 *
+    Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+
+// =====================================
+// 7. CHECK IF USER REACHED A NOTE
+// =====================================
+
+function checkCheckpoint(userLocation) {
+
+  if (currentCheckpoint >= checkpoints.length) {
+    return;
+  }
+
+  const checkpoint = checkpoints[currentCheckpoint];
+
+  const targetLocation = routePoints[checkpoint.index];
+
+  const distance = distanceBetween(
+    userLocation,
+    targetLocation
+  );
+
+  if (distance <= triggerRadius) {
+
+    // Reveal the next section of the route.
+
+    revealedEndIndex = checkpoint.index;
+
+    routeLine.setLatLngs(
+      routePoints.slice(0, revealedEndIndex + 1)
+    );
+
+    // Show popup.
+
+    L.popup()
+      .setLatLng(targetLocation)
+      .setContent(
+        '<h3>' + checkpoint.name + '</h3>' +
+        '<p>' + checkpoint.message + '</p>'
+      )
+      .openOn(map);
+
+    // Move to the next checkpoint.
+
+    currentCheckpoint++;
+
+    showNextCheckpoint();
+
+    if (currentCheckpoint < checkpoints.length) {
+      status.textContent =
+        checkpoint.name + ' reached! Next section unlocked.';
+    } else {
+      status.textContent = '🎉 Hunt completed!';
+    }
+  }
+}
+
+
+// =====================================
+// 8. UPDATE USER LOCATION
+// =====================================
+
+function updateLocation(position) {
+
+  const latitude = position.coords.latitude;
+  const longitude = position.coords.longitude;
+  const accuracy = position.coords.accuracy;
+
+  const userLocation = [latitude, longitude];
+
+  // Create or update blue location dot.
+
+  if (!userMarker) {
+
+    userMarker = L.circleMarker(userLocation, {
+      radius: 9,
+      color: 'white',
+      weight: 3,
+      fillColor: '#1685ff',
+      fillOpacity: 1
     }).addTo(map);
 
-    // MUSIC NOTE MARKERS
-    // These are placed at the beginning, turns, and finish.
+  } else {
 
-    const markers = [
-      {
-        position: routePoints[0],
-        name: "Starting Point"
-      },
-      {
-        position: routePoints[6],
-        name: "Music Note 1"
-      },
-      {
-        position: routePoints[16],
-        name: "Music Note 2"
-      },
-      {
-        position: routePoints[23],
-        name: "Finish"
-      }
-    ];
+    userMarker.setLatLng(userLocation);
 
-    markers.forEach((marker) => {
+  }
 
-      const icon = L.divIcon({
-        className: '',
-        html: '<div class="music-marker">🎵</div>',
-        iconSize: [35, 35],
-        iconAnchor: [17, 17]
-      });
+  // Show GPS accuracy area.
 
-      L.marker(marker.position, {
-        icon: icon
-      })
-      .addTo(map)
-      .bindPopup('<strong>' + marker.name + '</strong>');
+  if (!accuracyCircle) {
 
-    });
+    accuracyCircle = L.circle(userLocation, {
+      radius: accuracy,
+      color: '#1685ff',
+      fillColor: '#1685ff',
+      fillOpacity: 0.12
+    }).addTo(map);
 
-    // ZOOM MAP TO SHOW ENTIRE ROUTE
+  } else {
 
-    map.fitBounds(routePoints, {
-      padding: [40, 40]
-    });
+    accuracyCircle.setLatLng(userLocation);
+    accuracyCircle.setRadius(accuracy);
 
-  </script>
+  }
+
+  status.textContent =
+    'Your location is being tracked. GPS accuracy: approximately ' +
+    Math.round(accuracy) + ' meters.';
+
+  // Check for nearby music notes.
+
+  checkCheckpoint(userLocation);
+}
+
+
+// =====================================
+// 9. LOCATION ERRORS
+// =====================================
+
+function locationError(error) {
+
+  if (error.code === 1) {
+    status.textContent =
+      'Location permission denied. Please allow location access.';
+  } else if (error.code === 2) {
+    status.textContent =
+      'Your location is currently unavailable. Try again outside.';
+  } else if (error.code === 3) {
+    status.textContent =
+      'Location request timed out. Trying again may help.';
+  } else {
+    status.textContent =
+      'Unable to get your location.';
+  }
+}
+
+
+// =====================================
+// 10. START TRACKING BUTTON
+// =====================================
+
+startButton.addEventListener('click', function() {
+
+  if (!navigator.geolocation) {
+
+    status.textContent =
+      'Your browser does not support location tracking.';
+
+    return;
+  }
+
+  if (watchID !== null) {
+    return;
+  }
+
+  status.textContent = 'Finding your location...';
+
+  watchID = navigator.geolocation.watchPosition(
+    updateLocation,
+    locationError,
+    {
+      enableHighAccuracy: true,
+      maximumAge: 2000,
+      timeout: 15000
+    }
+  );
+
+  startButton.textContent = 'Tracking Active';
+  startButton.disabled = true;
+
+});
+
+</script>
 
 </body>
 </html>
